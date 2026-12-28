@@ -1,11 +1,11 @@
 from rest_framework import serializers
 from Authentication.models import CustomUser
-from .models import ProviderProfile
+from .models import ProviderProfile,ProviderAvailability
 
 
 class ProviderRegistrationSerializer(serializers.ModelSerializer):
 
-    email = serializers.EmailField()
+    email = serializers.EmailField(write_only=True)
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
 
@@ -16,6 +16,7 @@ class ProviderRegistrationSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProviderProfile
         fields = [
+            'id',
             'email',
             'password',
             'confirm_password',
@@ -35,7 +36,10 @@ class ProviderRegistrationSerializer(serializers.ModelSerializer):
             })
 
         return attrs
-
+    def to_representation(self, instance):
+            data = super().to_representation(instance)
+            data['email'] = instance.user.email
+            return data
     def create(self, validated_data):
         validated_data.pop('confirm_password')
 
@@ -60,3 +64,15 @@ class ProviderRegistrationSerializer(serializers.ModelSerializer):
         )
 
         return provider
+
+class ProviderAvailabilitySerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = ProviderAvailability
+        fields = [
+            'id',
+            'start_time',
+            'end_time',
+            'slot_duration'
+        ]
+        read_only_fields = ['id']

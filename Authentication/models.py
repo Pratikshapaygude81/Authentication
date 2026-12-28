@@ -11,6 +11,10 @@ class CustomUserManager(BaseUserManager):
 
         email = self.normalize_email(email)
 
+        extra_fields.setdefault('first_name', '')
+        extra_fields.setdefault('last_name', '')
+
+
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)

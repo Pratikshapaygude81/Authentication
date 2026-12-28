@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 *.pyo
 db.sqlite3
+profile_pictures/
+resume/
