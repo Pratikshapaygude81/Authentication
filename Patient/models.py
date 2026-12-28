@@ -1,5 +1,6 @@
 from django.db import models
 from Authentication.models import CustomUser
+from Provider.models import ProviderProfile,ProviderAvailability
 # Create your models here.
 class PatientProfile(models.Model):
     GENDER_CHOICES=[

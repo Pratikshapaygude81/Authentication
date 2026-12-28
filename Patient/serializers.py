@@ -5,13 +5,13 @@ from .models import PatientProfile
 
 class PatientRegistrationSerializer(serializers.ModelSerializer):
 
-    email = serializers.EmailField()
+    email = serializers.EmailField(write_only=True)
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
-
     class Meta:
         model = PatientProfile
         fields = [
+            'id',
             'email',
             'password',
             'confirm_password',
@@ -23,7 +23,10 @@ class PatientRegistrationSerializer(serializers.ModelSerializer):
             'address',
             'blood_group',
         ]
-
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['email'] = instance.user.email
+        return data
     first_name = serializers.CharField(write_only=True)
     last_name = serializers.CharField(write_only=True)
     phone_number = serializers.CharField(write_only=True)
@@ -59,3 +62,4 @@ class PatientRegistrationSerializer(serializers.ModelSerializer):
         )
 
         return patient
+

@@ -1,5 +1,6 @@
 from rest_framework.routers import DefaultRouter
-from .views import ProviderViewSet
+from django.urls import path
+from .views import ProviderViewSet,ProviderAvailabilityView
 
 router = DefaultRouter()
 
@@ -10,3 +11,10 @@ router.register(
 )
 
 urlpatterns = router.urls
+urlpatterns = router.urls + [
+    path(
+        'availability/',
+        ProviderAvailabilityView.as_view(),
+        name='provider-availability'
+    )
+]

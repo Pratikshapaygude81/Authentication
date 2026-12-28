@@ -1,14 +1,13 @@
 from django.shortcuts import render
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import AllowAny, IsAuthenticated
-
 from .models import PatientProfile
 from .serializers import PatientRegistrationSerializer
 
 
 class PatientViewSet(ModelViewSet):
     serializer_class = PatientRegistrationSerializer
-
+    permission_class=['AllowAny']
     def get_queryset(self):
         user = self.request.user
 
@@ -22,3 +21,7 @@ class PatientViewSet(ModelViewSet):
             return [AllowAny()]
 
         return [IsAuthenticated()]
+    def perform_destroy(self, instance):
+        instance.user.delete()
+
+
