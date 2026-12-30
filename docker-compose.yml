@@ -5,7 +5,7 @@ services:
   web:
     build: .
     container_name: authentication_app
-    command: python manage.py runserver 0.0.0.0:8000
+    command: opentelemetry-instrument python manage.py runserver 0.0.0.0:8000
     ports:
       - "8000:8000"
     volumes:
@@ -17,11 +17,24 @@ services:
       DB_PORT: 5432
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_SETTINGS_MODULE: config.settings
+
+      # OpenTelemetry configuration
+      OTEL_SERVICE_NAME: authentication-api
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
+
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      jaeger:
+        condition: service_started
 
   # PostgreSQL database
   db:
@@ -33,6 +46,7 @@ services:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -50,6 +64,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # Jaeger distributed tracing
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    container_name: authentication_jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
 
 volumes:
   postgres_data:
