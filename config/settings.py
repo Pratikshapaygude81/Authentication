@@ -48,7 +48,8 @@ THIRDPARTY_APPS=[
 LOCAL_APP=[
     'Authentication.apps.AuthenticationConfig',
     'Patient',
-    'Provider'
+    'Provider',
+    'Scheduling.apps.SchedulingConfig',
 ]
 INSTALLED_APPS += THIRDPARTY_APPS + LOCAL_APP
 AUTH_USER_MODEL="Authentication.CustomUser"

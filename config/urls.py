@@ -20,7 +20,7 @@ from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
 )
-
+from rest_framework_simplejwt.views import TokenRefreshView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('Authentication.urls')),
@@ -32,4 +32,10 @@ urlpatterns = [
     ),
     path('api/Patient/',include('Patient.urls')),
     path('api/provider/', include('Provider.urls')),
+    path('api/scheduling',include('Scheduling.urls')),
+    path(
+    'api/token/refresh/',
+    TokenRefreshView.as_view(),
+    name='token_refresh'
+    ),
 ]
